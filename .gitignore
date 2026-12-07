@@ -1,0 +1,9 @@
+# Локальные настройки инструментов
+.opencode/
+.vscode/
+.idea/
+
+# Системный мусор
+Thumbs.db
+desktop.ini
+.DS_Store

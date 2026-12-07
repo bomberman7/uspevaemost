@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Успеваемость · 1 триместр</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:#f4f5fa;color:#0f172a;-webkit-font-smoothing:antialiased;
+    padding:36px 24px 60px;
+  }
+  body::before{
+    content:"";position:fixed;left:-10%;right:-10%;top:-260px;height:640px;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(620px 320px at 16% 30%,rgba(239,68,68,.13),transparent 70%),
+      radial-gradient(560px 300px at 52% 18%,rgba(245,158,11,.16),transparent 70%),
+      radial-gradient(560px 320px at 86% 26%,rgba(16,185,129,.17),transparent 70%);
+    filter:blur(18px);
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  ::selection{background:#fef3c7}
+  .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
+        padding:0 4px 26px;flex-wrap:wrap}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:700;
+           letter-spacing:.14em;text-transform:uppercase;color:#0f766e}
+  .eyebrow::before{content:"";width:24px;height:2px;border-radius:2px;
+                   background:linear-gradient(90deg,#ef4444,#f59e0b 50%,#10b981)}
+  .hero h1{font-size:clamp(30px,4vw,42px);line-height:1.02;letter-spacing:-.04em;
+           margin:9px 0 10px;font-weight:800}
+  .hero p{margin:0;color:#64748b;font-size:14px}
+  .hero p b{color:#0f172a}
+  .hero-tags{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:4px}
+  .tag{background:#fff;border:1px solid #e8eaf2;border-radius:999px;padding:7px 13px;
+       font-size:11.5px;color:#475569;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .tag b{color:#0f172a}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+  .kpi{position:relative;overflow:hidden;background:#fff;border-radius:20px;padding:18px 20px 17px;
+       border:1px solid rgba(15,23,42,.045);
+       box-shadow:0 1px 2px rgba(15,23,42,.04),0 18px 40px -26px rgba(15,23,42,.28);
+       animation:rise .65s cubic-bezier(.2,.8,.2,1) both}
+  .kpi::after{content:"";position:absolute;right:-46px;bottom:-56px;width:150px;height:150px;
+              border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%)}
+  .kpi .label{font-size:11.5px;font-weight:600;color:#7b879c;letter-spacing:.02em}
+  .kpi .value{font-size:31px;font-weight:800;letter-spacing:-.04em;margin-top:5px;line-height:1.05;
+              font-variant-numeric:tabular-nums}
+  .kpi .sub{font-size:11px;color:#9aa6b8;margin-top:5px}
+  .kpi.avg{--glow:rgba(245,158,11,.20)}   .kpi.avg .value{color:#334155}
+  .kpi.five{--glow:rgba(16,185,129,.22)}  .kpi.five .value{color:#047857}
+  .kpi.three{--glow:rgba(239,68,68,.20)}  .kpi.three .value{color:#b91c1c}
+  .kpi.best{--glow:rgba(16,185,129,.20)}  .kpi.best .value{color:#047857}
+  .meter{position:relative;height:6px;border-radius:6px;background:#eef1f7;margin-top:12px}
+  .meter span{position:absolute;left:0;top:0;bottom:0;border-radius:6px;
+              background:linear-gradient(90deg,#f7c56b,#f59e0b);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .meter i{position:absolute;top:-3px;width:2px;height:12px;border-radius:2px;background:#0f172a2e}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+  .card{grid-column:span 12;background:#fff;border-radius:22px;padding:22px 24px 24px;
+        border:1px solid rgba(15,23,42,.04);
+        box-shadow:0 1px 2px rgba(15,23,42,.04),0 22px 46px -30px rgba(15,23,42,.30);
+        animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+  .s8{grid-column:span 8}.s4{grid-column:span 4}
+  .s5{grid-column:span 5}.s7{grid-column:span 7}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+             margin-bottom:14px;flex-wrap:wrap}
+  .card-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.015em}
+  .hint{font-size:11px;color:#9aa6b8;font-variant-numeric:tabular-nums}
+  .tiers{display:flex;gap:11px;font-size:10.5px;color:#7b879c;flex-wrap:wrap}
+  .tiers i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px;vertical-align:0}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .kpi:nth-child(2){animation-delay:.06s}.kpi:nth-child(3){animation-delay:.12s}
+  .kpi:nth-child(4){animation-delay:.18s}
+  .card:nth-child(1){animation-delay:.10s}.card:nth-child(2){animation-delay:.16s}
+  .card:nth-child(3){animation-delay:.20s}.card:nth-child(4){animation-delay:.26s}
+  .card:nth-child(5){animation-delay:.30s}.card:nth-child(6){animation-delay:.34s}
+
+  /* bars */
+  #bars svg{display:block;width:100%;height:auto;overflow:visible}
+  #bars .bar{transition:width .95s cubic-bezier(.22,1,.36,1)}
+  #bars text{font-variant-numeric:tabular-nums}
+
+  /* donut */
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .legend{display:flex;flex-direction:column;gap:9px;width:100%;margin-top:10px}
+  .leg-row{display:grid;grid-template-columns:12px 1fr auto auto;gap:9px;align-items:center;
+           font-size:12.5px;color:#334155}
+  .leg-row .dot{width:9px;height:9px;border-radius:3px}
+  .leg-row .cnt{color:#9aa6b8;font-size:11px}
+  .leg-row .p{font-weight:750;font-variant-numeric:tabular-nums}
+
+  /* radar */
+  #radar{display:flex;align-items:center;justify-content:center}
+  #radar svg{display:block;width:100%;max-width:460px;height:auto}
+  .s4,.s5{display:flex;flex-direction:column}
+  .s4 .donut-wrap,.s5 #radar{flex:1;justify-content:center}
+  .s5 #radar{display:flex;align-items:center}
+
+  /* sparks */
+  .sparks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+  .spark{border:1px solid #eef1f7;border-radius:15px;padding:11px 12px 7px;
+         background:linear-gradient(180deg,#fff,#fbfcff)}
+  .spark-top{display:flex;align-items:center;justify-content:space-between;gap:8px;
+             font-size:12px;font-weight:650;color:#334155}
+  .badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap;
+         font-variant-numeric:tabular-nums}
+  .badge.up{color:#047857;background:#ecfdf5}
+  .badge.down{color:#b91c1c;background:#fef2f2}
+  .badge.flat{color:#64748b;background:#f1f5f9}
+  .spark svg{display:block;width:100%;height:auto;margin:4px 0 2px}
+  .spark-sub{font-size:10.5px;color:#9aa6b8;font-variant-numeric:tabular-nums}
+
+  /* heatmap */
+  .hm-head,.hm-row{display:grid;grid-template-columns:156px 1fr 54px 32px;gap:12px;align-items:center}
+  .hm-head{padding:0 0 7px;border-bottom:1px solid #eef2f7;margin-bottom:2px}
+  .hm-head span{font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#a3aec2}
+  .hm-head span:nth-child(3){text-align:right}
+  .hm-head span:nth-child(4){text-align:center}
+  .hm-row{padding:6px 0;border-bottom:1px dashed #f0f3f8}
+  .hm-row:last-child{border-bottom:0}
+  .hm-name{font-size:12.3px;font-weight:650;color:#334155;line-height:1.2}
+  .hm-name span{display:block;font-size:10px;font-weight:400;color:#a3aec2;margin-top:2px}
+  .hm-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{position:relative;width:25px;height:25px;border-radius:8px;display:grid;place-items:center;
+        font-size:11.5px;font-weight:750;color:#fff;font-variant-numeric:tabular-nums;
+        box-shadow:0 1px 2px rgba(15,23,42,.10)}
+  .chip.w::after{content:"";position:absolute;right:3.5px;bottom:3.5px;width:4.5px;height:4.5px;
+                 border-radius:50%;background:#fff;opacity:.95}
+  .hm-avg{text-align:right;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+  .hm-grade{display:flex;justify-content:center}
+  .gb{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:#fff;
+      font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;
+      box-shadow:0 1px 2px rgba(15,23,42,.14)}
+  .chart-note{margin-top:11px;padding-top:9px;border-top:1px dashed #eef2f7;
+              font-size:10.5px;color:#9aa6b8;line-height:1.5}
+
+  /* insights */
+  .insights{display:flex;flex-direction:column;gap:9px}
+  .insight{display:flex;gap:11px;align-items:flex-start;padding:10px 11px;border-radius:14px;
+           background:#f8fafc;border:1px solid #eef2f7}
+  .insight .ico{flex:none;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;
+                font-size:13px;font-weight:800;color:#fff}
+  .insight b{display:block;font-size:12.3px;letter-spacing:-.01em}
+  .insight p{margin:2px 0 0;font-size:11.6px;line-height:1.45;color:#64748b}
+
+  .foot{margin-top:22px;padding:0 6px;display:flex;justify-content:space-between;gap:20px;
+        flex-wrap:wrap;font-size:11px;line-height:1.6;color:#9aa6b8}
+  .foot p{margin:0;max-width:660px}
+
+  @media(max-width:1000px){
+    .s8,.s4,.s5,.s7{grid-column:span 12}
+    .sparks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:720px){
+    body{padding:24px 14px 44px}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{padding:18px 16px 20px;border-radius:18px}
+    .hm-head,.hm-row{grid-template-columns:110px 1fr 44px 30px}
+    .sparks{grid-template-columns:1fr}
+    #bars{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #bars svg{min-width:620px}
+    .hero{padding-bottom:18px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    body::before{display:none}
+    .card,.kpi{box-shadow:none;break-inside:avoid;animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">1 триместр · 1 сентября — 30 ноября</div>
+      <h1>Успеваемость</h1>
+      <p>8 предметов · 99 оценок · средний балл <b>4,41</b></p>
+    </div>
+    <div class="hero-tags">
+      <span class="tag">Пятёрок <b>51</b></span>
+      <span class="tag">Троек <b>8</b></span>
+      <span class="tag">Двоек <b>0</b></span>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi avg">
+      <div class="label">Средний балл</div>
+      <div class="value" id="k-gpa">4,41</div>
+      <div class="sub">взвешенный · цель 4,6</div>
+      <div class="meter"><span id="k-meter"></span><i style="left:92%" title="Цель 4,6"></i></div>
+    </div>
+    <div class="kpi five">
+      <div class="label">Пятёрки</div>
+      <div class="value" id="k-five">51,5%</div>
+      <div class="sub" id="k-five-sub">51 из 99 оценок</div>
+    </div>
+    <div class="kpi three">
+      <div class="label">Тройки</div>
+      <div class="value" id="k-three">8,1%</div>
+      <div class="sub" id="k-three-sub">8 из 99 оценок</div>
+    </div>
+    <div class="kpi best">
+      <div class="label">Лучший предмет</div>
+      <div class="value" id="k-best">4,71</div>
+      <div class="sub" id="k-best-sub">Литературное чтение</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card s8">
+      <div class="card-head">
+        <h2>Средний балл по предметам</h2>
+        <div class="tiers">
+          <span><i style="background:linear-gradient(135deg,#34d399,#059669)"></i>«5» отлично — от 4,6</span>
+          <span><i style="background:linear-gradient(135deg,#facc15,#eab308)"></i>«4» хорошо — 3,6–4,6</span>
+          <span><i style="background:linear-gradient(135deg,#ef4444,#b91c1c)"></i>«3» удовл. — до 3,6</span>
+        </div>
+      </div>
+      <div id="bars"></div>
+      <div class="chart-note" id="grade-note"></div>
+    </section>
+
+    <section class="card s4">
+      <div class="card-head">
+        <h2>Состав оценок</h2>
+        <span class="hint">99 оценок</span>
+      </div>
+      <div class="donut-wrap">
+        <div id="donut"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <section class="card s5">
+      <div class="card-head">
+        <h2>Профиль успеваемости</h2>
+        <span class="hint">кольца 3,5 · 4,0 · 4,5 · 5,0</span>
+      </div>
+      <div id="radar"></div>
+    </section>
+
+    <section class="card s7">
+      <div class="card-head">
+        <h2>Что важно знать</h2>
+        <span class="hint">по итогам триместра</span>
+      </div>
+      <div class="insights" id="insights"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Динамика по предметам</h2>
+        <span class="hint">сравнение первой и второй половины оценок</span>
+      </div>
+      <div class="sparks" id="sparks"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Все оценки</h2>
+        <span class="hint">по порядку выставления · точка = вес 2</span>
+      </div>
+      <div id="heatmap"></div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <p>Средние баллы рассчитаны с учётом веса работ и совпадают с электронным дневником. Оценки с индексом «2» — проверочные работы с весом 2.</p>
+    <p id="foot-note"></p>
+  </footer>
+</div>
+<script>
+const DATA = [
+  { name:'Литературное чтение', short:'Литературное чтение', radar:'Лит. чт.', grades:[5,5,5,5,4,5,5,5,5,5,4,5,[4,2]] },
+  { name:'Изобразительное искусство', short:'Изобразительное искусство', radar:'ИЗО', grades:[5,4,5,4,4,5,5,5,5] },
+  { name:'Труд (технология)', short:'Труд (технология)', radar:'Труд', grades:[4,5,5,5,5,4] },
+  { name:'Русский язык', short:'Русский язык', radar:'Рус. язык', grades:[4,[5,2],4,5,4,4,5,[5,2],[5,2],5,4,4,4,4,4,[5,2],4,5] },
+  { name:'Иностранный (английский)', short:'Английский язык', radar:'Англ. язык', grades:[4,4,5,[3,2],3,5,5,5,5,5,5,5,5,5] },
+  { name:'Физическая культура', short:'Физическая культура', radar:'Физ-ра', grades:[4,4,4,3,4,4,3,5,5,5,5,5,5] },
+  { name:'Окружающий мир', short:'Окружающий мир', radar:'Окр. мир', grades:[4,4,5,4,4,5,4,4,5,4,4,4,[3,2]] },
+  { name:'Математика', short:'Математика', radar:'Математика', grades:[[3,2],4,4,5,5,3,4,4,5,4,5,3,[4,2]] }
+];
+
+const VAL = g => Array.isArray(g) ? g[0] : g;
+const WGT = g => Array.isArray(g) ? g[1] : 1;
+const fmt = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
+const pctS = v => (v * 100).toFixed(1).replace('.', ',') + '%';
+const plural = (n, a, b, c) => {
+  const m = n % 10, h = n % 100;
+  if (m === 1 && h !== 11) return a;
+  if (m >= 2 && m <= 4 && (h < 12 || h > 14)) return b;
+  return c;
+};
+const TARGET = 4.6;
+
+/* итоговая оценка: «5» — от 4,6; «4» — от 3,6; «3» — от 2,6 */
+const finalGrade = v => v >= 4.6 ? 5 : v >= 3.6 ? 4 : v >= 2.6 ? 3 : 2;
+
+const SUBJECTS = DATA.map(d => {
+  const sum = d.grades.reduce((s, g) => s + VAL(g) * WGT(g), 0);
+  const weight = d.grades.reduce((s, g) => s + WGT(g), 0);
+  const counts = { 5:0, 4:0, 3:0, 2:0 };
+  d.grades.forEach(g => counts[VAL(g)]++);
+  const n = d.grades.length;
+  const half = Math.ceil(n / 2);
+  const first = d.grades.slice(0, half).reduce((s, g) => s + VAL(g), 0) / half;
+  const second = d.grades.slice(half).reduce((s, g) => s + VAL(g), 0) / (n - half);
+  const avg = sum / weight;
+  /* сколько «5» (вес 1) нужно, чтобы дотянуть до 4,6 */
+  const needFives = avg >= TARGET ? 0 : Math.ceil((TARGET * weight - sum) / (5 - TARGET) - 1e-9);
+  /* сколько «4» ещё выдержит текущая «5» */
+  const margin = avg >= TARGET ? Math.floor((sum - TARGET * weight) / (TARGET - 4) + 1e-9) : 0;
+  const progress = Math.min(1, Math.max(0, (avg - 3.6) / (TARGET - 3.6)));
+  return { ...d, avg, grade: finalGrade(avg), needFives, margin, progress, counts, n, first, second, delta: second - first };
+});
+
+const TOTAL_N = SUBJECTS.reduce((s, x) => s + x.n, 0);
+const TOTAL_W = SUBJECTS.reduce((s, x) => s + x.grades.reduce((a, g) => a + WGT(g), 0), 0);
+const TOTAL_SUM = SUBJECTS.reduce((s, x) => s + x.grades.reduce((a, g) => a + VAL(g) * WGT(g), 0), 0);
+const GPA = TOTAL_SUM / TOTAL_W;
+const C5 = SUBJECTS.reduce((s, x) => s + x.counts[5], 0);
+const C4 = SUBJECTS.reduce((s, x) => s + x.counts[4], 0);
+const C3 = SUBJECTS.reduce((s, x) => s + x.counts[3], 0);
+const SORTED = [...SUBJECTS].sort((a, b) => b.avg - a.avg);
+
+/* ---------- цветовая шкала: красный → жёлтый → зелёный ---------- */
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgb = c => 'rgb(' + c.join(',') + ')';
+const SCALE = [
+  { v:2.60, c:[185,28,28] },   // красный
+  { v:3.10, c:[239,68,68] },
+  { v:3.50, c:[249,115,22] },  // оранжевый — подход к границе «3»
+  { v:3.60, c:[250,204,21] },  // жёлтый
+  { v:4.40, c:[250,204,21] },  // жёлтый в середине «хорошо»
+  { v:4.60, c:[190,242,100] }, // жёлто-зелёный у границы «5»
+  { v:4.76, c:[22,163,74] },   // зелёный
+  { v:5.00, c:[5,150,105] }    // насыщенный зелёный
+];
+const scoreRGB = v => {
+  const x = Math.min(5, Math.max(2.6, v));
+  for (let i = 0; i < SCALE.length - 1; i++) {
+    const a = SCALE[i], b = SCALE[i + 1];
+    if (x <= b.v) return mix(a.c, b.c, (x - a.v) / (b.v - a.v || 1));
+  }
+  return SCALE[SCALE.length - 1].c;
+};
+const scoreColor = v => rgb(scoreRGB(v));
+const scoreInk = v => rgb(mix(scoreRGB(v), [15, 23, 42], .34));
+const scoreLight = (v, t) => rgb(mix(scoreRGB(v), [255, 255, 255], t));
+
+const GRADE = {
+  5: { from:'#34d399', to:'#059669', ink:'#047857', text:'#ffffff' },
+  4: { from:'#facc15', to:'#eab308', ink:'#a16207', text:'#713f12' },
+  3: { from:'#ef4444', to:'#b91c1c', ink:'#b91c1c', text:'#ffffff' }
+};
+const gradeBg = g => 'linear-gradient(135deg,' + GRADE[g].from + ',' + GRADE[g].to + ')';
+
+document.getElementById('k-gpa').textContent = fmt(GPA);
+document.getElementById('k-gpa').style.color = scoreInk(GPA);
+const meterEl = document.getElementById('k-meter');
+meterEl.style.width = (GPA / 5 * 100).toFixed(1) + '%';
+meterEl.style.background = 'linear-gradient(90deg,' + scoreLight(GPA, .4) + ',' + scoreColor(GPA) + ')';
+document.getElementById('k-five').textContent = pctS(C5 / TOTAL_N);
+document.getElementById('k-five-sub').textContent = C5 + ' из ' + TOTAL_N + ' оценок';
+document.getElementById('k-three').textContent = pctS(C3 / TOTAL_N);
+document.getElementById('k-three-sub').textContent = C3 + ' из ' + TOTAL_N + ' оценок';
+document.getElementById('k-best').textContent = fmt(SORTED[0].avg);
+document.getElementById('k-best-sub').textContent = SORTED[0].name;
+document.getElementById('foot-note').textContent = 'Данные: скриншоты электронного дневника · ' + SUBJECTS.length + ' предметов · ' + TOTAL_N + ' оценок';
+
+/* ---------- bars ---------- */
+(function bars() {
+  const W = 830, L = 208, R = 112, TOP = 44, ROW = 46, BAR = 19;
+  const H = TOP + ROW * SORTED.length + 4;
+  const X = v => L + (Math.min(Math.max(v, 3), 5) - 3) / 2 * (W - L - R);
+
+  const zoneGrad = '<linearGradient id="zones" gradientUnits="userSpaceOnUse" x1="' + X(3) + '" y1="0" x2="' + X(5) + '" y2="0">' +
+    [[3.0, [220,38,38], .10], [3.6, [250,204,21], .12], [4.4, [250,204,21], .12], [4.6, [190,242,100], .12], [5.0, [16,185,129], .14]]
+      .map(z => '<stop offset="' + ((z[0] - 3) / 2) + '" stop-color="' + rgb(z[1]) + '" stop-opacity="' + z[2] + '"/>').join('') +
+    '</linearGradient>';
+  let zoneSvg = '<rect x="' + X(3) + '" y="' + (TOP - 8) + '" width="' + (X(5) - X(3)) + '" height="' + (H - TOP + 4) + '" fill="url(#zones)"/>';
+  [3.6, 4.6].forEach(v => {
+    const x = X(v);
+    zoneSvg += '<line x1="' + x + '" y1="' + (TOP - 8) + '" x2="' + x + '" y2="' + (H - 2) + '" stroke="#fff" stroke-width="1.8" opacity=".8"/>';
+  });
+  [[3.6, '#d97706'], [4.6, '#059669']].forEach(pair => {
+    const x = X(pair[0]), c = pair[1];
+    zoneSvg += '<line x1="' + x + '" y1="20" x2="' + x + '" y2="' + (TOP - 10) + '" stroke="' + c + '" stroke-width="1.3" stroke-dasharray="3 4" opacity=".6"/>';
+    zoneSvg += '<text x="' + x + '" y="15" text-anchor="middle" font-size="11" font-weight="750" fill="' + c + '">' + fmt(pair[0]) + '</text>';
+  });
+
+  let ticks = '';
+  for (let t = 3; t <= 5.001; t += 0.5) {
+    const x = X(t);
+    ticks += '<line x1="' + x + '" y1="' + (TOP - 9) + '" x2="' + x + '" y2="' + (H - 4) + '" stroke="#eef1f7" stroke-width="1"/>';
+    if (Math.abs(t - Math.round(t)) < 1e-9) {
+      ticks += '<text x="' + x + '" y="' + (TOP - 18) + '" text-anchor="middle" font-size="10.5" fill="#9aa6b8">' + fmt(t) + '</text>';
+    }
+  }
+  ticks += '<line x1="744" y1="' + (TOP - 12) + '" x2="744" y2="' + (H - 4) + '" stroke="#eef1f7" stroke-width="1"/>';
+  ticks += '<text x="792" y="' + (TOP - 18) + '" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing=".09em" fill="#a3aec2">ИТОГ</text>';
+
+  let rows = '';
+  SORTED.forEach((s, i) => {
+    const y = TOP + i * ROW + (ROW - BAR) / 2;
+    const cy = y + BAR / 2;
+    const x = X(s.avg);
+    rows += '<text x="' + (L - 18) + '" y="' + (cy - 4) + '" text-anchor="end" font-size="12.8" font-weight="650" fill="#334155">' + s.short + '</text>';
+    rows += '<text x="' + (L - 18) + '" y="' + (cy + 10) + '" text-anchor="end" font-size="9.8" fill="#a3aec2">' + s.n + ' оценок</text>';
+    rows += '<rect class="bar" x="' + L + '" y="' + y + '" width="0" height="' + BAR + '" rx="' + (BAR / 2) + '" fill="url(#b' + i + ')" data-w="' + (x - L).toFixed(1) + '"><title>' + s.name + ': ' + fmt(s.avg) + ' (' + s.n + ' оценок)</title></rect>';
+    rows += '<text x="' + (x + 11) + '" y="' + cy + '" dominant-baseline="middle" font-size="13.5" font-weight="750" fill="#0f172a">' + fmt(s.avg) + '</text>';
+    const hint = s.needFives > 0
+      ? '<tspan fill="#b45309" font-weight="800">+' + s.needFives + ' «5»</tspan>'
+      : s.margin > 0
+        ? '<tspan fill="#047857" font-weight="800">запас ' + s.margin + '</tspan>'
+        : '<tspan fill="#dc2626" font-weight="800">на грани</tspan>';
+    const hintTip = s.needFives > 0
+      ? 'Ещё ' + s.needFives + ' ' + plural(s.needFives, 'пятёрка', 'пятёрки', 'пятёрок') +
+        ' подряд — средний балл дойдёт до 4,60. Сейчас ' + fmt(s.avg) + '.'
+      : s.margin > 0
+        ? 'Пятёрка держится: можно получить ещё ' + s.margin + ' ' +
+          plural(s.margin, 'четвёрку', 'четвёрки', 'четвёрок') + ' без потери итоговой «5».'
+        : 'Средний балл ровно на границе: следующая четвёрка опустит его ниже 4,60.';
+    rows += '<text x="736" y="' + cy + '" text-anchor="end" dominant-baseline="middle" font-size="10.2" fill="#64748b">' +
+            hint + '<title>' + hintTip + '</title></text>';
+    rows += '<rect x="779" y="' + (cy - 13) + '" width="26" height="26" rx="9" fill="url(#bg' + s.grade + ')"><title>Итоговая оценка: ' + s.grade + '</title></rect>';
+    rows += '<text x="792" y="' + cy + '" text-anchor="middle" dominant-baseline="middle" font-size="12.5" font-weight="800" fill="' + GRADE[s.grade].text + '">' + s.grade + '</text>';
+  });
+
+  const barGrads = SORTED.map((s, i) => {
+    const c = scoreRGB(s.avg);
+    return '<linearGradient id="b' + i + '" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="' + rgb(mix(c, [255, 255, 255], .32)) + '"/>' +
+      '<stop offset="1" stop-color="' + rgb(c) + '"/></linearGradient>';
+  }).join('');
+  const badgeGrads = [5, 4, 3].map(g =>
+    '<linearGradient id="bg' + g + '" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="' + GRADE[g].from + '"/><stop offset="1" stop-color="' + GRADE[g].to + '"/></linearGradient>').join('');
+  const defs = '<defs>' + barGrads + badgeGrads + zoneGrad + '</defs>';
+
+  document.getElementById('bars').innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Средний балл по предметам и пороги итоговых оценок">' + defs + zoneSvg + ticks + rows + '</svg>';
+
+  const n5 = SORTED.filter(s => s.grade === 5).length;
+  document.getElementById('grade-note').textContent =
+    'Итог триместра: ' + n5 + ' «5» и ' + (SORTED.length - n5) + ' «4». Правило: «5» — от 4,6 · «4» — от 3,6 · «3» — от 2,6. ' +
+    'Цвет бара плавно перетекает в соседний у границ 3,6 и 4,6. ' +
+    'Справа от баров: +N «5» — сколько пятёрок подряд нужно до 4,60; «запас N» — сколько четвёрок ещё выдержит пятёрка.';
+
+  requestAnimationFrame(() => {
+    document.querySelectorAll('#bars rect.bar').forEach((r, i) => {
+      setTimeout(() => { r.style.width = r.dataset.w + 'px'; }, 120 + i * 60);
+    });
+  });
+})();
+/* ---------- donut ---------- */
+(function donut() {
+  const cx = 100, cy = 100, r = 68, sw = 25, C = 2 * Math.PI * r;
+  const segs = [
+    { n:C5, c:'#10b981', ink:'#047857', label:'Пятёрки' },
+    { n:C4, c:'#facc15', ink:'#a16207', label:'Четвёрки' },
+    { n:C3, c:'#ef4444', ink:'#b91c1c', label:'Тройки' }
+  ];
+  let off = 0, s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#f1f4f9" stroke-width="' + sw + '"/>';
+  segs.forEach(seg => {
+    const len = C * seg.n / TOTAL_N;
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + seg.c +
+         '" stroke-width="' + sw + '" stroke-dasharray="' + Math.max(len - 2.5, 1) + ' ' + (C - len + 2.5) +
+         '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')">' +
+         '<title>' + seg.label + ': ' + seg.n + ' (' + pctS(seg.n / TOTAL_N) + ')</title></circle>';
+    off += len;
+  });
+  s += '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" font-size="27" font-weight="800" fill="#0f172a" letter-spacing="-.04em">' + fmt(GPA) + '</text>';
+  s += '<text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" font-size="10" fill="#9aa6b8">средний балл</text>';
+  document.getElementById('donut').innerHTML = '<svg viewBox="0 0 200 200" width="196" height="196" role="img" aria-label="Состав оценок">' + s + '</svg>';
+
+  document.getElementById('legend').innerHTML = segs.map(seg =>
+    '<div class="leg-row"><span class="dot" style="background:' + seg.c + '"></span>' +
+    '<span>' + seg.label + '</span>' +
+    '<span class="cnt">' + seg.n + ' шт.</span>' +
+    '<span class="p" style="color:' + seg.ink + '">' + pctS(seg.n / TOTAL_N) + '</span></div>'
+  ).join('') +
+  '<div class="leg-row" style="margin-top:2px;color:#64748b"><span class="dot" style="background:#e2e8f0"></span>' +
+  '<span>Двойки</span><span class="cnt">0 шт.</span><span class="p" style="color:#94a3b8">0%</span></div>';
+})();
+
+/* ---------- radar ---------- */
+(function radar() {
+  const W = 420, H = 392, cx = 210, cy = 190, R = 124;
+  const N = SUBJECTS.length;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / N;
+  const rOf = v => R * (0.27 + 0.73 * (v - 3.5) / 1.5);
+  const pt = (i, v) => [cx + Math.cos(ang(i)) * rOf(v), cy + Math.sin(ang(i)) * rOf(v)];
+
+  let s = '';
+  [4, 4.5, 5].forEach(t => {
+    const pts = SUBJECTS.map((_, i) => pt(i, t).map(n => n.toFixed(1)).join(',')).join(' ');
+    s += '<polygon points="' + pts + '" fill="none" stroke="' + (t === 5 ? '#dfe5ef' : '#edf1f7') + '" stroke-width="1"/>';
+  });
+  SUBJECTS.forEach((_, i) => {
+    const p = pt(i, 5);
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="#eef2f8" stroke-width="1"/>';
+  });
+
+  const shape = SUBJECTS.map((sub, i) => pt(i, sub.avg).map(n => n.toFixed(1)).join(',')).join(' ');
+  s += '<polygon points="' + shape + '" fill="rgba(71,85,105,.10)" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>';
+
+  SUBJECTS.forEach((sub, i) => {
+    const p = pt(i, sub.avg);
+    s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4" fill="#fff" stroke="' + scoreColor(sub.avg) + '" stroke-width="2.6">' +
+         '<title>' + sub.name + ': ' + fmt(sub.avg) + '</title></circle>';
+  });
+
+  SUBJECTS.forEach((sub, i) => {
+    const a = ang(i), ca = Math.cos(a), sa = Math.sin(a);
+    const lx = cx + ca * 148, ly = cy + sa * 148;
+    const anchor = ca > 0.25 ? 'start' : ca < -0.25 ? 'end' : 'middle';
+    s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3.5).toFixed(1) + '" text-anchor="' + anchor +
+         '" font-size="11.2" font-weight="650" fill="#475569">' + sub.radar + '</text>';
+  });
+
+  document.getElementById('radar').innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Профиль средних баллов по предметам">' + s + '</svg>';
+})();
+/* ---------- sparklines ---------- */
+(function sparks() {
+  function sparkSVG(s) {
+    const w = 220, h = 56, pad = 10, top = 9, bot = 47;
+    const n = s.n;
+    const px = i => n === 1 ? w / 2 : pad + (i / (n - 1)) * (w - pad * 2);
+    const py = v => top + (5 - v) / 2 * (bot - top);
+    const pts = s.grades.map((g, i) => px(i).toFixed(1) + ',' + py(VAL(g)).toFixed(1)).join(' ');
+    let dots = '';
+    s.grades.forEach((g, i) => {
+      const v = VAL(g), wt = WGT(g);
+      const c = v === 5 ? '#10b981' : v === 4 ? '#eab308' : '#ef4444';
+      dots += '<circle cx="' + px(i).toFixed(1) + '" cy="' + py(v).toFixed(1) + '" r="' + (wt > 1 ? 4.4 : 3.2) +
+              '" fill="' + c + '" stroke="#fff" stroke-width="1.6"><title>' + v + (wt > 1 ? ' · вес 2' : '') + '</title></circle>';
+    });
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Оценки: ' + s.name + '">' +
+      '<line x1="' + pad + '" y1="' + py(4) + '" x2="' + (w - pad) + '" y2="' + py(4) + '" stroke="#e6ebf3" stroke-width="1" stroke-dasharray="3 4"/>' +
+      (n > 1 ? '<polyline points="' + pts + '" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
+      dots + '</svg>';
+  }
+
+  document.getElementById('sparks').innerHTML = SUBJECTS.map(s => {
+    const d = s.delta;
+    const cls = d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'flat';
+    const txt = Math.abs(d) < 0.02 ? '±0,00' : (d > 0 ? '+' : '') + fmt(d);
+    return '<div class="spark">' +
+      '<div class="spark-top"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + s.short + '</span>' +
+      '<span class="badge ' + cls + '">' + txt + '</span></div>' +
+      sparkSVG(s) +
+      '<div class="spark-sub">' + fmt(s.avg) + ' · ' + s.n + ' оценок</div></div>';
+  }).join('');
+})();
+
+/* ---------- heatmap ---------- */
+(function heatmap() {
+  const head = '<div class="hm-head"><span></span><span></span><span>средний</span><span>итог</span></div>';
+  document.getElementById('heatmap').innerHTML = head + SUBJECTS.map(s => {
+    const chips = s.grades.map(g => {
+      const v = VAL(g), wt = WGT(g);
+      return '<span class="chip' + (wt > 1 ? ' w' : '') + '" style="background:' + gradeBg(v) + ';color:' + GRADE[v].text +
+             '" title="' + v + (wt > 1 ? ' · вес 2' : '') + '">' + v + '</span>';
+    }).join('');
+    return '<div class="hm-row">' +
+      '<div class="hm-name">' + s.short + '<span>' + s.n + ' оценок</span></div>' +
+      '<div class="hm-chips">' + chips + '</div>' +
+      '<div class="hm-avg" style="color:' + scoreInk(s.avg) + '">' + fmt(s.avg) + '</div>' +
+      '<div class="hm-grade"><span class="gb" style="background:' + gradeBg(s.grade) + ';color:' + GRADE[s.grade].text +
+      '" title="Итоговая оценка: ' + s.grade + '">' + s.grade + '</span></div></div>';
+  }).join('');
+})();
+
+/* ---------- insights ---------- */
+(function insights() {
+  const best = SORTED[0];
+  const worst = SORTED[SORTED.length - 1];
+  const grow = [...SUBJECTS].sort((a, b) => b.delta - a.delta)[0];
+  const fiveSubs = SORTED.filter(s => s.grade === 5);
+  const fiveList = fiveSubs.length > 1
+    ? fiveSubs.slice(0, -1).map(s => s.radar).join(', ') + ' и ' + fiveSubs[fiveSubs.length - 1].radar
+    : fiveSubs.map(s => s.radar).join('');
+  const needSubs = SORTED.filter(s => s.needFives > 0).sort((a, b) => a.needFives - b.needFives);
+  const needList = needSubs.map(s => s.radar + ' — ' + s.needFives).join(', ');
+
+  const items = [
+    { ico:'★', c:'#059669', t:'Лидер триместра — ' + best.short,
+      p: 'Средний балл ' + fmt(best.avg) + '; ' + best.counts[5] + ' из ' + best.n + ' оценок — пятёрки' +
+         (best.counts[3] ? ', ' + best.counts[3] + ' ' + plural(best.counts[3], 'тройка', 'тройки', 'троек') : ', троек нет') + '.' },
+    { ico:'↑', c:'#0f766e', t:'Самый заметный рост — ' + grow.short,
+      p: 'Первая половина — ' + fmt(grow.first) + ', вторая — ' + fmt(grow.second) + ' (+' + fmt(grow.delta) + ').' },
+    { ico:'!', c:'#b45309', t:'Точка роста — ' + worst.short,
+      p: 'Средний балл ' + fmt(worst.avg) + '; ' + worst.counts[3] + ' ' + plural(worst.counts[3], 'тройка', 'тройки', 'троек') +
+         ' из ' + C3 + ' за триместр — больше всего среди предметов.' },
+    { ico:'5', c:'#059669', t:'Итог триместра — ' + fiveSubs.length + ' из ' + SUBJECTS.length + ' на «5»',
+      p: 'Пятёрки: ' + fiveList + '. У остальных — «4»; порог пятёрки — 4,6.' },
+    { ico:'+', c:'#b45309', t:'До «5» не хватает: от 3 до 23 пятёрок',
+      p: 'Пятёрок подряд: ' + needList + '. У ' + fiveList + ' пятёрка уже есть; ближе всех к цели — ' + needSubs[0].short + '.' }
+  ];
+
+  document.getElementById('insights').innerHTML = items.map(it =>
+    '<div class="insight"><div class="ico" style="background:' + it.c + '">' + it.ico + '</div>' +
+    '<div><b>' + it.t + '</b><p>' + it.p + '</p></div></div>'
+  ).join('');
+})();
+
+
+
+</script>
+</body>
+</html>
